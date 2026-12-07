@@ -1,0 +1,12 @@
+services:
+  tracker:
+    build: .
+    container_name: tracker
+    ports:
+      - "8000:8000"
+    volumes:
+      - job-data:/data 
+
+volumes:
+  job-data:
+    name: job-data
