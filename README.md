@@ -1,6 +1,6 @@
 # Job Tracker
 
-This small API lets you keep track of what jobs you applied to, a bit easier.
+This web app with REST API lets you keep track of what jobs you applied to, a bit easier.
 
 ## Features
 
@@ -49,3 +49,16 @@ uvicorn main:app --reload
 ```
 
 After that, open up browser and go to http://127.0.0.1:8000/
+
+## API endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Check that the app is running |
+| GET | `/jobs` | List all jobs (filter with `?status=applied`, `interview`, `offer` or `rejected`) |
+| POST | `/jobs` | Add a new job |
+| GET | `/jobs/{job_id}` | Get one job by its ID |
+| PATCH | `/jobs/{job_id}` | Update some fields of a job |
+| DELETE | `/jobs/{job_id}` | Delete a job |
+
+Interactive API docs are available at http://127.0.0.1:8000/docs
