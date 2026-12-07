@@ -7,8 +7,9 @@ from sqlmodel import Field, Session, SQLModel, create_engine, select
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from enum import Enum
+import os
 
-DATABASE_URL = "sqlite:///jobs.db"
+DATABASE_URL = os.getenv("DATABASE_URL","sqlite:///jobs.db")
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 
 class Status(str, Enum):

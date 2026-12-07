@@ -10,3 +10,4 @@ services:
 volumes:
   job-data:
     name: job-data
+    external: true
