@@ -1,13 +1,31 @@
 services:
+  db:
+    image: postgres:17
+    container_name: tracker-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jobtracker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobtracker}
+      POSTGRES_DB: ${POSTGRES_DB:-jobtracker}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   tracker:
     build: .
     container_name: tracker
     ports:
       - "8000:8000"
-    volumes:
-      - job-data:/data 
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-jobtracker}:${POSTGRES_PASSWORD:-jobtracker}@db:5432/${POSTGRES_DB:-jobtracker}
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
-  job-data:
-    name: job-data
-    external: true
+  pg-data:

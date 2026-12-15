@@ -1,9 +1,23 @@
 import os
 
-os.environ["DATABASE_URL"] = "sqlite:///test.db"
+os.environ.setdefault(
+    "DATABASE_URL",
+    "postgresql+psycopg://jobtracker:jobtracker@localhost:5432/jobtracker_test",
+)
 
+import pytest
 from fastapi.testclient import TestClient
-from main import app
+from sqlmodel import SQLModel
+
+from main import app, engine
+
+
+@pytest.fixture(autouse=True)
+def clean_db():
+    # Start every test with empty tables so tests don't depend on each other
+    SQLModel.metadata.drop_all(engine)
+    SQLModel.metadata.create_all(engine)
+    yield
 
 
 def test_health():

@@ -23,7 +23,7 @@ It uses :
 - FastAPI with Python to handle requests
 - Uvicorn to run server
 - HTML and Javascript to handle frontend
-- SQLModel and SQLite for database 
+- SQLModel and PostgreSQL for database 
 - Docker so you can  run it with one basic command 
 
 ## How to run 
@@ -36,17 +36,39 @@ Then `cd job-tracker`
 
 You can run it with Docker using 
 ```
-docker volume create job-data
 docker compose up --build
 ```
+This starts two containers: the app and a PostgreSQL database. Data is kept in the `pg-data` volume.
+The default database user/password is `jobtracker`/`jobtracker`; you can change them by setting
+`POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` (for example in a `.env` file).
 
-If you don't have Docker and want to run it without it, you can do so with 
+If you want to run the app without Docker, you need a PostgreSQL server running. The easiest way is to start just the database with Docker:
+```
+docker compose up -d db
+```
+Then run the app with
 ```
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
+The app connects to `postgresql+psycopg://jobtracker:jobtracker@localhost:5432/jobtracker` by default.
+To use a different database, set the `DATABASE_URL` environment variable.
+
+## Running tests
+
+Tests need a PostgreSQL database called `jobtracker_test`. Their tables are wiped before every test, so it's kept separate from your real data.
+With the `db` container running, create it once with:
+```
+docker compose exec db createdb -U jobtracker jobtracker_test
+```
+Then:
+```
+pip install -r requirements-dev.txt
+pytest
+```
+Set `DATABASE_URL` to point the tests somewhere else.
 
 After that, open up browser and go to http://127.0.0.1:8000/
 

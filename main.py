@@ -9,8 +9,11 @@ from fastapi.staticfiles import StaticFiles
 from enum import Enum
 import os
 
-DATABASE_URL = os.getenv("DATABASE_URL","sqlite:///jobs.db")
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg://jobtracker:jobtracker@localhost:5432/jobtracker",
+)
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 class Status(str, Enum):
     applied="applied"
