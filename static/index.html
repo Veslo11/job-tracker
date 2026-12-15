@@ -23,6 +23,9 @@
     input, select, button { font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; }
     button { cursor: pointer; background: var(--accent); color: #fff; border: none; }
     button.delete { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 4px 10px; }
+    button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    form.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    form.toolbar input[type="search"] { flex: 1; min-width: 180px; }
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-size: 13px; font-weight: 600; }
@@ -54,13 +57,22 @@
   </div>
 
   <div class="card">
-    <select id="filter">
-      <option value="">All</option>
-      <option >applied</option>
-      <option>interview</option>
-      <option>offer</option>
-      <option>rejected</option>
-    </select>
+    <form id="search-form" class="toolbar" role="search">
+      <select id="filter" aria-label="Filter by status">
+        <option value="">All</option>
+        <option >applied</option>
+        <option>interview</option>
+        <option>offer</option>
+        <option>rejected</option>
+      </select>
+      <select id="search-by" aria-label="Search by">
+        <option value="company">Company</option>
+        <option value="position">Position</option>
+      </select>
+      <input id="search" type="search" placeholder="Search..." maxlength="100" aria-label="Search text">
+      <button type="submit">Search</button>
+      <button type="button" class="secondary" id="clear-search">Clear</button>
+    </form>
     <table>
       <thead>
         <tr><th>Company</th><th>Position</th><th>Applied</th><th>Status</th><th>Notes</th><th></th></tr>
@@ -96,10 +108,13 @@
       .map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
   }
 
-  function renderJobs(jobs) {
+  function renderJobs(jobs, filtered) {
     renderStats(jobs);
     if (!jobs.length) {
-      tbody.innerHTML = `<tr><td colspan="6" class="empty">No jobs yet. Add your first one above.</td></tr>`;
+      const message = filtered
+        ? "No applications match your search."
+        : "No jobs yet. Add your first one above.";
+      tbody.innerHTML = `<tr><td colspan="6" class="empty">${message}</td></tr>`;
       return;
     }
     tbody.innerHTML = jobs.map(job => `
@@ -119,14 +134,17 @@
 
   async function loadJobs() {
     try {
-    const status = document.getElementById("filter").value;
-    let url = "/jobs";
-    if(status !== "")
-    {
-      url="/jobs?status="+status;
-    }
-      
-      renderJobs(await api("GET", url));
+      const status = document.getElementById("filter").value;
+      const search = document.getElementById("search").value.trim();
+      const params = new URLSearchParams();
+      if (status !== "") params.set("status", status);
+      if (search !== "") {
+        params.set("q", search);
+        params.set("search_by", document.getElementById("search-by").value);
+      }
+      const url = params.toString() ? `/jobs?${params}` : "/jobs";
+
+      renderJobs(await api("GET", url), params.toString() !== "");
     } catch (e) {
       errorBox.textContent = e.message;
     }
@@ -171,6 +189,17 @@
 
   loadJobs();
   document.getElementById("filter").addEventListener("change", loadJobs);
+
+  document.getElementById("search-form").addEventListener("submit", e => {
+    e.preventDefault();
+    loadJobs();
+  });
+
+  document.getElementById("clear-search").addEventListener("click", () => {
+    // Only the search text is cleared; the status filter stays as selected
+    document.getElementById("search").value = "";
+    loadJobs();
+  });
 </script>
 </body>
 </html>

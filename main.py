@@ -2,8 +2,8 @@ from contextlib import asynccontextmanager
 from datetime import date
 from typing import Optional
 
-from fastapi import Depends, FastAPI, HTTPException
-from sqlmodel import Field, Session, SQLModel, create_engine, select
+from fastapi import Depends, FastAPI, HTTPException, Query
+from sqlmodel import Field, Session, SQLModel, col, create_engine, select
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from enum import Enum
@@ -20,6 +20,10 @@ class Status(str, Enum):
     interview="interview"
     offer="offer"
     rejected="rejected"
+
+class SearchField(str, Enum):
+    company="company"
+    position="position"
 
 class JobBase(SQLModel):
     company: str
@@ -80,12 +84,24 @@ def create_job(job: JobCreate, session: Session = Depends(get_session)):
 
 
 @app.get("/jobs", response_model=list[Job])
-def list_jobs(status: Optional[Status] = None, session: Session = Depends(get_session)):
+def list_jobs(
+    status: Optional[Status] = None,
+    q: Optional[str] = Query(default=None, max_length=100),
+    search_by: SearchField = SearchField.company,
+    session: Session = Depends(get_session),
+):
+    query = select(Job)
 
     if status is not None:
-        return session.exec(select(Job).where(Job.status == status)).all()
-    else  :
-        return session.exec(select(Job)).all()
+        query = query.where(Job.status == status)
+
+    if q and q.strip():
+        # Escape LIKE wildcards so "%" and "_" typed by the user match literally
+        term = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        column = col(Job.company) if search_by == SearchField.company else col(Job.position)
+        query = query.where(column.ilike(f"%{term}%", escape="\\"))
+
+    return session.exec(query).all()
 
 
 @app.get("/jobs/{job_id}", response_model=Job)

@@ -7,6 +7,7 @@ This web app with REST API lets you keep track of what jobs you applied to, a bi
 With it, you can:
 - put in your job applications
 - filter applications based on specific status
+- search applications by company name or position (partial, case-insensitive, works together with the status filter)
 - update already existing ones
 - delete them 
 
@@ -77,10 +78,21 @@ After that, open up browser and go to http://127.0.0.1:8000/
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/health` | Check that the app is running |
-| GET | `/jobs` | List all jobs (filter with `?status=applied`, `interview`, `offer` or `rejected`) |
+| GET | `/jobs` | List all jobs (filter with `?status=applied`, `interview`, `offer` or `rejected`; search with `?q=text&search_by=company` or `position`) |
 | POST | `/jobs` | Add a new job |
 | GET | `/jobs/{job_id}` | Get one job by its ID |
 | PATCH | `/jobs/{job_id}` | Update some fields of a job |
 | DELETE | `/jobs/{job_id}` | Delete a job |
+
+### Searching
+
+`GET /jobs` takes two optional query parameters for search:
+- `q` is the text to look for (up to 100 characters). It matches anywhere in the field and ignores upper/lower case, so `soft` finds "Software Engineer".
+- `search_by` is the field to search, either `company` (the default) or `position`. Any other value returns `422`.
+
+Search and the status filter can be combined, for example:
+```
+GET /jobs?status=interview&q=soft&search_by=position
+```
 
 Interactive API docs are available at http://127.0.0.1:8000/docs
