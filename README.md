@@ -2,6 +2,10 @@
 
 This web app with REST API lets you keep track of what jobs you applied to, a bit easier.
 
+**Live demo:** https://job-tracker-b1s8.onrender.com (API docs at [/docs](https://job-tracker-b1s8.onrender.com/docs))
+
+> It runs on Render's free plan, so the first load can take 30–60 seconds while the app wakes up.
+
 ## Features
 
 With it, you can:
